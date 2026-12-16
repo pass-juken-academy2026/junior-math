@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const html = fs.readFileSync('index.html', 'utf8');
-const match = html.match(/const DB=(\\{[\\s\\S]*?\\}),key=/);
+const match = html.match(/const DB=(\{[\s\S]*?\}),key=/);
 if (!match) throw new Error('中学数学の問題データを取得できません');
 const db = JSON.parse(match[1]);
 const allowedLevels = new Set(['基礎', '標準', '応用']);
