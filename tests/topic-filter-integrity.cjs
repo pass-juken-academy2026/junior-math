@@ -34,7 +34,7 @@ for (const topic of db.topics) {
 const quick = html.match(/function quick\(\)\{[^}]+\}/)?.[0] || '';
 const app = html.match(/function app\(\)\{[^}]+\}/)?.[0] || '';
 const data = html.match(/function data\(\)\{[^}]+\}/)?.[0] || '';
-if (!quick.includes("qs().filter(q=>q.difficulty==='基礎')") || quick.includes('a=qs()')) {
+if (!quick.includes("qs().filter(q=>q.difficulty==='基礎')") || quick.includes('if(!a.length)a=qs()')) {
   errors.push('基礎問題が他分野の問題にフォールバックする可能性があります');
 }
 if (!app.includes("qs().filter(q=>q.difficulty==='応用')") || app.includes('DB.questions.filter')) {
