@@ -53,3 +53,5 @@ jobs:
           PY
       - name: Validate entrance-exam question bank
         run: node tests/validate-entrance-bank.cjs
+      - name: Validate topic-specific question filtering
+        run: node tests/topic-filter-integrity.cjs
