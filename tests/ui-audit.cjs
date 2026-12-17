@@ -121,6 +121,23 @@ function cleanText(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
         if (rel === 'index.html') {
           const appKey = 'pass-academy-pass-juken-academy2026/' + path.basename(root);
           await storagePage.evaluate(key => localStorage.removeItem(key), appKey);
+          await storagePage.locator('[data-pick="数と式"]').click();
+          if (await storagePage.locator('#level-step').isVisible()) throw new Error('基礎のみの分野でレベル選択UIが表示されています');
+          if (await storagePage.locator('[data-level] option').count() !== 1) throw new Error('基礎のみの分野に不要なレベル選択肢があります');
+          await storagePage.locator('[data-pick="方程式・文章題"]').click();
+          await storagePage.locator('#level-step').waitFor({ state: 'visible', timeout: 5000 });
+          await storagePage.locator('#method-step').waitFor({ state: 'visible', timeout: 5000 });
+          if (await storagePage.locator('select[data-topic]').isVisible()) throw new Error('分野選択がカードとselectで二重表示されています');
+          await storagePage.locator('[data-level]').selectOption('基礎');
+          await storagePage.locator('[data-tab="3"]').click();
+          if (!(await storagePage.locator('[data-quick]').textContent()).includes('問題演習（基礎）')) throw new Error('基礎問題が選択レベルに連動していません');
+          await storagePage.locator('[data-level]').selectOption('標準');
+          if (!(await storagePage.locator('[data-quick]').textContent()).includes('問題演習（標準）')) throw new Error('標準問題が選択レベルに連動していません');
+          for (const tabIndex of [1, 2, 3, 5, 6, 7, 8]) {
+            await storagePage.locator('[data-tab="' + tabIndex + '"]').click();
+            const active = await storagePage.locator('[data-panel="' + tabIndex + '"]').evaluate(el => el.classList.contains('active'));
+            if (!active) throw new Error('学習方法 MENU ' + tabIndex + ' が開きません');
+          }
           await storagePage.locator('[data-tab="6"]').click();
           let choice = storagePage.locator('[data-mock] .choices button').first();
           for (let attempt = 0; attempt < 5; attempt++) {
