@@ -42,6 +42,33 @@ for (const [index, q] of db.questions.entries()) {
   if (q.passage) { passageCount++; if (typeof q.passage.title !== 'string' || typeof q.passage.text !== 'string' || q.passage.text.trim().length < 100) { console.error(where + ': passage must contain at least 100 characters'); failures++; } }
   if (typeof q.ex !== 'string' || !q.ex.trim()) { console.error(where + ': missing explanation'); failures++; }
 }
+
+const targetedRevisionChecks = [
+  [1, '飲み物が1杯も売れなかった場合でも', '正しい'],
+  [4, '原点を通る直線になる', '正しい'],
+  [7, 'B班の得点はA班より範囲が小さい', '正しい'],
+  [19, '√50−√8を簡単にした式', '3√2']
+];
+for (const [index, promptPart, expectedAnswer] of targetedRevisionChecks) {
+  const q = db.questions[index];
+  const actual = q?.type === 'fill' ? q.answer : q?.options?.[q.a];
+  if (!q || !String(q.q || '').includes(promptPart) || actual !== expectedAnswer) {
+    console.error('Targeted math revision check failed for question #' + (index + 1));
+    failures++;
+  }
+}
+const expectedDifficultyCounts = { 基礎: 11, 標準: 14 };
+const actualDifficultyCounts = db.questions.reduce((out, q) => {
+  out[q.difficulty] = (out[q.difficulty] || 0) + 1;
+  return out;
+}, {});
+for (const [level, expected] of Object.entries(expectedDifficultyCounts)) {
+  if (actualDifficultyCounts[level] !== expected) {
+    console.error('Difficulty count changed for ' + level);
+    failures++;
+  }
+}
+
 for (const topic of db.topics) { const count = counts.get(topic.name) || 0; if (count < 2) { console.error('Topic "' + topic.name + '" has only ' + count + ' questions; minimum is 2'); failures++; } }
 if (!formats.tf || !formats.fill) { console.error('Both true/false and fill-in questions are required'); failures++; }
 if (passageCount < 6) { console.error('At least six passage-linked questions are required'); failures++; }
