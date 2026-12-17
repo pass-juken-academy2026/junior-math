@@ -3,7 +3,7 @@ const html = fs.readFileSync('index.html', 'utf8');
 const match = html.match(/const DB=(\{[\s\S]*?\}),key=/);
 if (!match) throw new Error('中学数学の問題データを取得できません');
 const db = JSON.parse(match[1]);
-const allowedLevels = new Set(['基礎', '標準', '応用']);
+const allowedLevels = new Set(['基礎', '標準']);
 const allowedTypes = new Set(['choice', 'tf', 'fill']);
 const errors = [];
 
@@ -34,7 +34,7 @@ for (const topic of db.topics) {
 const quick = html.match(/function quick\(\)\{[^}]+\}/)?.[0] || '';
 const app = html.match(/function app\(\)\{[^}]+\}/)?.[0] || '';
 const data = html.match(/function data\(\)\{[^}]+\}/)?.[0] || '';
-if (!quick.includes("qs().filter(q=>q.difficulty==='基礎')") || quick.includes('if(!a.length)a=qs()')) {
+if (!quick.includes("qs().filter(q=>q.difficulty===level)") || quick.includes('if(!a.length)a=qs()')) {
   errors.push('基礎問題が他分野の問題にフォールバックする可能性があります');
 }
 if (!app.includes("qs().filter(q=>q.difficulty==='応用')") || app.includes('DB.questions.filter')) {
@@ -43,6 +43,16 @@ if (!app.includes("qs().filter(q=>q.difficulty==='応用')") || app.includes('DB
 if (!data.includes('qs().filter') || data.includes('DB.questions.filter')) {
   errors.push('資料読解問題が他分野の問題にフォールバックする可能性があります');
 }
+
+
+const levelCounts = db.questions.reduce((out, q) => { out[q.difficulty] = (out[q.difficulty] || 0) + 1; return out; }, {});
+if (levelCounts['基礎'] !== 11 || levelCounts['標準'] !== 14 || (levelCounts['応用'] || 0) !== 0) {
+  errors.push('学習レベルの収録数が基礎11・標準14・応用0と一致しません');
+}
+if (!html.includes('id="unit-step"') || !html.includes('id="level-step"') || !html.includes('id="method-step"')) {
+  errors.push('分野→レベル→学習方法の選択フローが不足しています');
+}
+if (/data-tab="4"/.test(html)) errors.push('応用問題0問のため、応用・記述メニューを表示してはいけません');
 
 if (errors.length) {
   console.error(errors.join('\n'));
