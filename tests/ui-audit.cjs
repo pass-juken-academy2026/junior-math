@@ -121,6 +121,7 @@ function cleanText(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
         if (rel === 'index.html') {
           const appKey = 'pass-academy-pass-juken-academy2026/' + path.basename(root);
           await storagePage.evaluate(key => localStorage.removeItem(key), appKey);
+          if (await storagePage.locator('#level-step').isVisible() || await storagePage.locator('#method-step').isVisible()) throw new Error('分野選択前に次のステップが表示されています');
           await storagePage.locator('[data-pick="数と式"]').click();
           if (await storagePage.locator('#level-step').isVisible()) throw new Error('基礎のみの分野でレベル選択UIが表示されています');
           if (await storagePage.locator('[data-level] option').count() !== 1) throw new Error('基礎のみの分野に不要なレベル選択肢があります');
